@@ -3,11 +3,11 @@ import dotenv from 'dotenv'
 import express from 'express'
 import morgan from 'morgan'
 
-import { connectDB } from './config/db'
 import authRoutes from './routes/authRoutes'
 import contactRoutes from './routes/contactRoutes'
 import galleryRoutes from './routes/galleryRoutes'
 import postRoutes from './routes/postRoutes'
+import reviewRoutes from './routes/reviewRoutes'
 import statsRoutes from './routes/statsRoutes'
 import volunteerRoutes from './routes/volunteerRoutes'
 
@@ -33,15 +33,13 @@ app.use(cors({
 app.use(express.json())
 app.use(morgan('dev'))
 
-// Mongoose reuses its existing connection on warm serverless invocations.
-void connectDB()
-
 app.use('/api/auth', authRoutes)
 app.use('/api/posts', postRoutes)
 app.use('/api/contact', contactRoutes)
 app.use('/api/stats', statsRoutes)
 app.use('/api/gallery', galleryRoutes)
 app.use('/api/volunteer', volunteerRoutes)
+app.use('/api/reviews', reviewRoutes)
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'HopeHarbor Backend API', timestamp: new Date() })

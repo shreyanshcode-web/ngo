@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express'
-import jwt from 'jsonwebtoken'
 import rateLimit from 'express-rate-limit'
+import { getSupabase } from '../config/supabase'
 
 const router = Router()
 
@@ -13,20 +13,34 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
 })
 
-router.post('/login', loginLimiter, (req: Request, res: Response) => {
+router.post('/login', loginLimiter, async (req: Request, res: Response) => {
   const { email, password } = req.body
 
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@trivenisansthan.org'
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Triveni@2026'
+  try {
+    const supabase = getSupabase()
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
-  if (email === adminEmail && password === adminPassword) {
-    const secret = process.env.JWT_SECRET || 'triveni_sansthan_jwt_secret_2026_secure_key'
-    const token = jwt.sign({ email, role: 'admin' }, secret, { expiresIn: '7d' })
-    return res.json({ token, user: { email, role: 'admin' } })
+    if (error || !data.session || !data.user) {
+      return res.status(401).json({ message: 'Invalid email or password' })
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', data.user.id)
+      .maybeSingle()
+
+    if (profile?.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' })
+    }
+
+    return res.json({
+      token: data.session.access_token,
+      user: { email: data.user.email, role: 'admin' },
+    })
+  } catch {
+    return res.status(500).json({ message: 'Authentication service unavailable' })
   }
-
-  return res.status(401).json({ message: 'Invalid email or password' })
 })
 
 export default router
-

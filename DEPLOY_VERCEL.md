@@ -12,16 +12,16 @@ repository, but each has its own root directory and environment variables.
 
    | Variable | Value |
    | --- | --- |
-   | `MONGO_URI` | MongoDB Atlas connection string |
-   | `JWT_SECRET` | A long random secret |
-   | `ADMIN_EMAIL` | Admin sign-in email |
-   | `ADMIN_PASSWORD` | Strong admin password |
+   | `SUPABASE_URL` | Your Supabase project URL |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key — backend only |
    | `FRONTEND_URL` | Your frontend URL, e.g. `https://your-site.vercel.app` |
 
 5. Deploy. Verify `https://<your-api-domain>/api/health` returns JSON.
 
 `backend/api/index.ts` is the Vercel serverless entry point. `backend/vercel.json`
-forwards all `/api/*` URLs to that Express application.
+forwards all `/api/*` URLs to that Express application. The backend uses the
+service-role key to access Supabase; never expose that key in a `NEXT_PUBLIC_`
+variable or frontend file.
 
 ## 2. Deploy the frontend
 

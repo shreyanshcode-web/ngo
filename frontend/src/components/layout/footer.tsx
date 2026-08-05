@@ -11,19 +11,20 @@ import {
   Check,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 
 const footerLinks = {
   Programs: [
-    { label: "Education", href: "#programs" },
-    { label: "Healthcare", href: "#programs" },
-    { label: "Environment", href: "#programs" },
-    { label: "Women Empowerment", href: "#programs" },
-    { label: "Food Security", href: "#programs" },
+    { label: "Education", href: "/#programs" },
+    { label: "Healthcare", href: "/#programs" },
+    { label: "Environment", href: "/#programs" },
+    { label: "Women Empowerment", href: "/#programs" },
+    { label: "Food Security", href: "/#programs" },
   ],
   "Get Involved": [
-    { label: "Donate", href: "#donate" },
-    { label: "Volunteer", href: "#volunteer" },
+    { label: "Donate", href: "/#donate" },
+    { label: "Volunteer", href: "/volunteer" },
     { label: "Corporate Partners", href: "#" },
     { label: "Fundraise", href: "#" },
     { label: "Events", href: "#" },
@@ -34,7 +35,7 @@ const footerLinks = {
     { label: "Financial Transparency", href: "#" },
     { label: "Impact Dashboard", href: "#" },
     { label: "Press Kit", href: "#" },
-    { label: "Blog", href: "#news" },
+    { label: "Blog", href: "/#news" },
   ],
 };
 
@@ -82,14 +83,14 @@ export function Footer() {
               <InteractiveHoverButton
                 variant="orange"
                 size="lg"
-                href="#donate"
+                href="/#donate"
               >
                 Donate Now
               </InteractiveHoverButton>
               <InteractiveHoverButton
                 variant="outline"
                 size="lg"
-                href="#volunteer"
+                href="/volunteer"
                 className="!border-white/20 !text-white hover:!bg-white/10"
               >
                 Volunteer
@@ -104,15 +105,15 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 md:gap-8">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <a href="#" className="flex items-center gap-2.5 mb-5">
+            <Link href="/" className="flex items-center gap-2.5 mb-5" aria-label="Triveni Sansthan home">
               <Image
                 src="/images/logo/logopng.png"
-                alt="NGO Logo"
+                alt="Triveni Sansthan"
                 width={36}
                 height={36}
                 className="w-9 h-9 object-contain rounded-full"
               />
-            </a>
+            </Link>
             <p className="text-sm text-white/40 leading-relaxed max-w-sm mb-6">
               Empowering communities through education, healthcare, and
               sustainable development. Because every person deserves a chance to

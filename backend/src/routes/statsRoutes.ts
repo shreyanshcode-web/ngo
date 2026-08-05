@@ -1,31 +1,21 @@
-import { Router, Request, Response } from 'express'
-import Post from '../models/Post'
-import Contact from '../models/Contact'
-import Donation from '../models/Donation'
+import { Request, Response, Router } from 'express'
+import { getSupabase } from '../config/supabase'
 
 const router = Router()
 
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (_req: Request, res: Response) => {
   try {
-    const postCount = await Post.countDocuments().catch(() => 12)
-    const msgCount = await Contact.countDocuments({ read: false }).catch(() => 24)
-
-    return res.json({
-      posts: postCount || 12,
-      messages: msgCount || 24,
-      donations: 145000,
-      volunteers: 1200,
-      totalRaised: 8500000
-    })
-  } catch (err) {
-    return res.json({
-      posts: 12,
-      messages: 24,
-      donations: 145000,
-      volunteers: 1200,
-      totalRaised: 8500000
-    })
-  }
+    const supabase = getSupabase()
+    const [posts, messages, donations, volunteers] = await Promise.all([
+      supabase.from('posts').select('*', { count: 'exact', head: true }),
+      supabase.from('contacts').select('*', { count: 'exact', head: true }).eq('read', false),
+      supabase.from('donations').select('amount'),
+      supabase.from('volunteers').select('*', { count: 'exact', head: true }),
+    ])
+    if (posts.error || messages.error || donations.error || volunteers.error) throw new Error('Unable to load statistics')
+    const totalRaised = (donations.data || []).reduce((sum: number, donation: any) => sum + Number(donation.amount || 0), 0)
+    return res.json({ posts: posts.count || 0, messages: messages.count || 0, donations: (donations.data || []).length, volunteers: volunteers.count || 0, totalRaised })
+  } catch { return res.status(500).json({ message: 'Error fetching statistics' }) }
 })
 
 export default router

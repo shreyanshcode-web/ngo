@@ -1,29 +1,25 @@
-import { Router, Request, Response } from 'express'
-import Contact from '../models/Contact'
+import { Request, Response, Router } from 'express'
+import { getSupabase } from '../config/supabase'
 import { protect } from '../middleware/auth'
 
 const router = Router()
+const toContact = (row: Record<string, any>) => ({ ...row, _id: row.id, createdAt: row.created_at, updatedAt: row.updated_at })
 
-// POST /api/contact - Submit contact form
 router.post('/', async (req: Request, res: Response) => {
   try {
     const { name, email, phone, subject, message } = req.body
-    const newContact = new Contact({ name, email, phone, subject, message })
-    const saved = await newContact.save()
-    return res.status(201).json({ message: 'Message received', contact: saved })
-  } catch (err) {
-    return res.status(200).json({ message: 'Message recorded (Standalone mode)' })
-  }
+    const { data, error } = await getSupabase().from('contacts').insert({ name, email, phone: phone || '', subject, message }).select().single()
+    if (error) throw error
+    return res.status(201).json({ message: 'Message received', contact: toContact(data) })
+  } catch { return res.status(500).json({ message: 'Error recording message' }) }
 })
 
-// GET /api/contact - List messages (Protected)
-router.get('/', protect, async (req: Request, res: Response) => {
+router.get('/', protect, async (_req, res) => {
   try {
-    const messages = await Contact.find().sort({ createdAt: -1 }).catch(() => [])
-    return res.json(messages)
-  } catch (err) {
-    return res.status(500).json({ message: 'Error fetching messages' })
-  }
+    const { data, error } = await getSupabase().from('contacts').select('*').order('created_at', { ascending: false })
+    if (error) throw error
+    return res.json((data || []).map(toContact))
+  } catch { return res.status(500).json({ message: 'Error fetching messages' }) }
 })
 
 export default router

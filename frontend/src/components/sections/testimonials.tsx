@@ -1,186 +1,83 @@
 "use client";
 
-import { useCallback, useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import useEmblaCarousel from "embla-carousel-react";
-import Autoplay from "embla-carousel-autoplay";
-import { SectionWrapper } from "@/components/ui/section-wrapper";
+import Link from "next/link";
+import { FormEvent, useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Star } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
-import { Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { SectionWrapper } from "@/components/ui/section-wrapper";
 
-type TestimonialType = "beneficiary" | "volunteer" | "partner";
-
-interface Testimonial {
+export interface Review {
+  _id: string;
   name: string;
-  role: string;
-  text: string;
-  type: TestimonialType;
-  stars: number;
+  location: string | null;
+  rating: number;
+  message: string;
+  createdAt: string;
 }
 
-const testimonials: Testimonial[] = [
-  {
-    name: "Amina Hassan",
-    role: "Parent, Nairobi",
-    text: "Triveni Sansthan gave my daughter something I never could — an education. She's now the first in our family to attend university. They didn't just change her life; they changed our entire family's future.",
-    type: "beneficiary",
-    stars: 5,
-  },
-  {
-    name: "David Chen",
-    role: "Volunteer, Singapore",
-    text: "I came for a two-week assignment and stayed for six months. The impact you can see with your own eyes, the communities that welcome you — it transforms you as much as you help them.",
-    type: "volunteer",
-    stars: 5,
-  },
-  {
-    name: "Dr. Sarah Okonkwo",
-    role: "Partner, WHO",
-    text: "In my 20 years of public health work, I've rarely seen an organization this effective. Their community health model is replicable, scalable, and genuinely saves lives.",
-    type: "partner",
-    stars: 5,
-  },
-  {
-    name: "Rajesh Kumar",
-    role: "Teacher, Jaipur",
-    text: "When Triveni Sansthan built our school, they didn't just give us walls. They trained us, equipped us, and trusted us to lead. Today, 400 children learn here every day.",
-    type: "beneficiary",
-    stars: 5,
-  },
-  {
-    name: "Maria Santos",
-    role: "Volunteer, Brazil",
-    text: "The transparency here is unreal. You know exactly where your time and money go. I've never felt more confident supporting an organization.",
-    type: "volunteer",
-    stars: 5,
-  },
-  {
-    name: "James Whitfield",
-    role: "Corporate Partner, Stripe",
-    text: "We've partnered with dozens of nonprofits. Triveni Sansthan stands apart for their accountability, innovation, and the measurable results they deliver quarter after quarter.",
-    type: "partner",
-    stars: 5,
-  },
-];
+function Stars({ rating, interactive = false, onChange }: { rating: number; interactive?: boolean; onChange?: (rating: number) => void }) {
+  return <div className="flex gap-1" aria-label={`${rating} out of 5 stars`}>
+    {Array.from({ length: 5 }).map((_, index) => {
+      const value = index + 1;
+      return interactive ? <button key={value} type="button" onClick={() => onChange?.(value)} className="p-0.5" aria-label={`${value} star rating`}><Star className="w-5 h-5 text-muted-orange" fill={value <= rating ? "currentColor" : "none"} /></button> : <Star key={value} className="w-4 h-4 text-muted-orange" fill={value <= rating ? "currentColor" : "none"} />;
+    })}
+  </div>;
+}
 
-const typeLabels = {
-  beneficiary: "Beneficiary",
-  volunteer: "Volunteer",
-  partner: "Partner",
-};
-
-const typeColors = {
-  beneficiary: "bg-forest/10 text-forest",
-  volunteer: "bg-muted-orange/10 text-muted-orange",
-  partner: "bg-earth/10 text-earth",
-};
+export function ReviewCard({ review }: { review: Review }) {
+  return <article className="h-full rounded-3xl border border-sand/30 bg-white/60 p-7 shadow-sm">
+    <Stars rating={review.rating} />
+    <p className="mt-5 text-sm leading-relaxed text-charcoal-light">&ldquo;{review.message}&rdquo;</p>
+    <div className="mt-6 border-t border-sand/20 pt-4">
+      <p className="text-sm font-semibold text-charcoal">{review.name}</p>
+      {review.location && <p className="text-xs text-warm-gray">{review.location}</p>}
+    </div>
+  </article>;
+}
 
 export function Testimonials() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [name, setName] = useState("");
+  const [location, setLocation] = useState("");
+  const [message, setMessage] = useState("");
+  const [rating, setRating] = useState(5);
+  const [status, setStatus] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const [emblaRef, emblaApi] = useEmblaCarousel(
-    {
-      loop: true,
-      align: "start",
-      slidesToScroll: 1,
-      containScroll: "trimSnaps",
-    },
-    [Autoplay({ delay: 5000, stopOnInteraction: true })]
-  );
+  useEffect(() => { fetch("/api/reviews").then((response) => response.ok ? response.json() : []).then(setReviews).catch(() => setReviews([])); }, []);
 
-  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
-  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+  async function submitReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true); setStatus("");
+    try {
+      const response = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, location, message, rating }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to save your review.");
+      setReviews((current) => [data.review, ...current]);
+      setName(""); setLocation(""); setMessage(""); setRating(5);
+      setStatus("Thank you — your review is now live.");
+    } catch (error) { setStatus(error instanceof Error ? error.message : "Unable to save your review."); }
+    finally { setSubmitting(false); }
+  }
 
-  return (
-    <SectionWrapper id="testimonials" padding="lg">
-      <div ref={sectionRef} className="w-full max-w-7xl mx-auto px-5 sm:px-6 md:px-8 lg:px-10">
-        <div className="flex flex-col items-center mb-12 md:mb-20 text-center">
-          <SectionHeader
-            label="Testimonials"
-            title="Stories from the people we serve"
-            description="Real voices. Real impact. Real gratitude."
-            align="left"
-          />
-          {/* Navigation */}
-          <div className="flex gap-2 mt-6">
-            <button
-              onClick={scrollPrev}
-              className="w-10 h-10 rounded-full border border-sand/50 flex items-center justify-center hover:bg-forest hover:text-white hover:border-forest transition-all duration-300"
-              aria-label="Previous testimonial"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={scrollNext}
-              className="w-10 h-10 rounded-full border border-sand/50 flex items-center justify-center hover:bg-forest hover:text-white hover:border-forest transition-all duration-300"
-              aria-label="Next testimonial"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+  return <SectionWrapper id="testimonials" padding="lg" className="bg-white/40">
+    <div className="mx-auto w-full max-w-7xl px-5 sm:px-6 md:px-8 lg:px-10">
+      <SectionHeader label="Community reviews" title="Hear directly from our community" description="Reviews shared by people who have experienced Triveni Sansthan's work." />
+      {reviews.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{reviews.slice(0, 6).map((review) => <ReviewCard key={review._id} review={review} />)}</div> : <p className="mt-10 rounded-2xl border border-sand/30 bg-white/60 p-6 text-sm text-warm-gray">Be the first to share your experience with Triveni Sansthan.</p>}
+      <div className="mt-8 text-center"><Link href="/reviews" className="text-sm font-semibold text-forest underline-offset-4 hover:underline">See all reviews</Link></div>
+      <motion.form initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} onSubmit={submitReview} className="mx-auto mt-16 max-w-2xl rounded-3xl border border-sand/30 bg-white p-6 shadow-sm md:p-8">
+        <h3 className="font-display text-2xl font-semibold text-charcoal">Share your review</h3>
+        <p className="mt-2 text-sm text-warm-gray">Your review will be visible publicly after you submit it.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <input required value={name} onChange={(event) => setName(event.target.value)} maxLength={80} placeholder="Your name" className="rounded-xl border border-sand/60 px-4 py-3 text-sm outline-none focus:border-forest" />
+          <input value={location} onChange={(event) => setLocation(event.target.value)} maxLength={100} placeholder="City or location (optional)" className="rounded-xl border border-sand/60 px-4 py-3 text-sm outline-none focus:border-forest" />
         </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <div className="overflow-hidden" ref={emblaRef}>
-            <div className="flex gap-6 md:gap-8">
-              {testimonials.map((testimonial) => (
-                <div
-                  key={testimonial.name}
-                  className="flex-none w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
-                >
-                  <div className="h-full p-7 text-center md:p-8 rounded-3xl bg-white/60 border border-sand/30 hover:border-forest/15 transition-all duration-500 hover:shadow-[0_8px_40px_rgba(45,90,61,0.05)]">
-                    {/* Stars */}
-                    <div className="flex justify-center gap-0.5 mb-4">
-                      {Array.from({ length: testimonial.stars }).map((_, j) => (
-                        <Star
-                          key={j}
-                          className="w-3.5 h-3.5 text-muted-orange"
-                          fill="currentColor"
-                        />
-                      ))}
-                    </div>
-
-                    {/* Quote */}
-                    <p className="text-sm text-charcoal-light leading-relaxed mb-6">
-                      &ldquo;{testimonial.text}&rdquo;
-                    </p>
-
-                    {/* Author */}
-                    <div className="flex items-center justify-center gap-3 pt-4 border-t border-sand/20">
-                      <div className="w-10 h-10 rounded-full bg-forest/10 flex items-center justify-center text-sm font-bold text-forest">
-                        {testimonial.name
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")}
-                      </div>
-                      <div>
-                        <div className="text-sm font-semibold text-charcoal">
-                          {testimonial.name}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-warm-gray">
-                            {testimonial.role}
-                          </span>
-                          <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${typeColors[testimonial.type]}`}
-                          >
-                            {typeLabels[testimonial.type]}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </SectionWrapper>
-  );
+        <div className="mt-5"><p className="mb-2 text-sm font-medium text-charcoal">Your rating</p><Stars rating={rating} interactive onChange={setRating} /></div>
+        <textarea required value={message} onChange={(event) => setMessage(event.target.value)} minLength={10} maxLength={1000} rows={5} placeholder="Tell others about your experience..." className="mt-5 w-full rounded-xl border border-sand/60 px-4 py-3 text-sm outline-none focus:border-forest" />
+        {status && <p className="mt-3 text-sm text-forest" role="status">{status}</p>}
+        <button disabled={submitting} className="mt-5 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-60">{submitting ? "Submitting..." : "Submit review"}</button>
+      </motion.form>
+    </div>
+  </SectionWrapper>;
 }

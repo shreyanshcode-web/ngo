@@ -48,13 +48,22 @@ export function Preloader() {
             >
               <Image
                 src="/images/logo/logopng.png"
-                alt="NGO Logo"
+                alt="Triveni Sansthan"
                 width={64}
                 height={64}
                 className="w-16 h-16 object-contain"
                 priority
               />
             </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.55 }}
+              className="font-display text-xl font-semibold tracking-wide text-white"
+            >
+              Triveni Sansthan
+            </motion.p>
 
             {/* Loading bar */}
             <div className="mt-8 w-40 h-px bg-white/10 rounded-full overflow-hidden">

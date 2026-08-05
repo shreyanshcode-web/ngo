@@ -4,18 +4,19 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { MagneticWrapper } from "@/components/ui/magnetic-wrapper";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { label: "Mission", href: "#mission" },
-  { label: "Impact", href: "#impact" },
-  { label: "Programs", href: "#programs" },
+  { label: "Mission", href: "/#mission" },
+  { label: "Impact", href: "/#impact" },
+  { label: "Programs", href: "/#programs" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Stories", href: "#stories" },
-  { label: "Volunteer", href: "#volunteer" },
-  { label: "News", href: "#news" },
+  { label: "Stories", href: "/#stories" },
+  { label: "Volunteer", href: "/volunteer" },
+  { label: "News", href: "/#news" },
 ];
 
 export function Navbar() {
@@ -56,16 +57,16 @@ export function Navbar() {
       >
         <nav className="max-w-7xl mx-auto px-5 md:px-8 flex items-center justify-between h-18 md:h-20">
           {/* Logo */}
-          <a href="#" className="flex items-center gap-2.5 group">
+          <Link href="/" className="flex items-center gap-2.5 group" aria-label="Triveni Sansthan home">
             <Image
               src="/images/logo/logopng.png"
-              alt="NGO Logo"
+              alt="Triveni Sansthan"
               width={42}
               height={42}
               className="w-[42px] h-[42px] object-contain rounded-full transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
               priority
             />
-          </a>
+          </Link>
 
           {/* Desktop Nav */}
           <div className="hidden lg:flex items-center gap-1">
@@ -84,7 +85,7 @@ export function Navbar() {
           {/* CTA */}
           <div className="hidden lg:flex items-center gap-3">
             <MagneticWrapper strength={0.15}>
-              <InteractiveHoverButton variant="primary" size="sm" href="#donate">
+              <InteractiveHoverButton variant="primary" size="sm" href="/#donate">
                 Donate Now
               </InteractiveHoverButton>
             </MagneticWrapper>
@@ -143,7 +144,7 @@ export function Navbar() {
                 <InteractiveHoverButton
                   variant="primary"
                   size="lg"
-                  href="#donate"
+                  href="/#donate"
                   onClick={() => setIsMobileOpen(false)}
                 >
                   Donate Now
