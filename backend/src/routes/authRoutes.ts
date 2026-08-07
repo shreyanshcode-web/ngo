@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express'
 import rateLimit from 'express-rate-limit'
-import { getSupabase } from '../config/supabase'
+import { createAuthClient } from '../config/supabase'
 
 const router = Router()
 
@@ -17,7 +17,7 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
   const { email, password } = req.body
 
   try {
-    const supabase = getSupabase()
+    const supabase = createAuthClient()
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error || !data.session || !data.user) {
