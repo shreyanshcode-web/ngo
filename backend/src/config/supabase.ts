@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { createHash } from 'crypto'
 
 // Tables are managed in Supabase rather than generated TypeScript types in
 // this API project. Keep the client dynamic until generated database types are
@@ -17,6 +18,10 @@ export function getSupabase() {
     throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required')
   }
 
+  if (!client) {
+    const keyFingerprint = createHash('sha256').update(serviceRoleKey).digest('hex').slice(0, 12)
+    console.info(`Initializing Supabase client for ${new URL(url).host} with key ${keyFingerprint}`)
+  }
   client ??= createClient<any>(url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })

@@ -21,7 +21,8 @@ router.get('/', async (_req: Request, res: Response) => {
 
     if (error) throw error
     return res.json((data || []).map(toReview))
-  } catch {
+  } catch (error) {
+    console.error('Unable to load reviews from Supabase:', error)
     return res.status(500).json({ message: 'Unable to load reviews' })
   }
 })
@@ -46,7 +47,8 @@ router.post('/', async (req: Request, res: Response) => {
 
     if (error) throw error
     return res.status(201).json({ message: 'Thank you for sharing your review.', review: toReview(data) })
-  } catch {
+  } catch (error) {
+    console.error('Unable to save review to Supabase:', error)
     return res.status(500).json({ message: 'Unable to save your review. Please try again.' })
   }
 })
