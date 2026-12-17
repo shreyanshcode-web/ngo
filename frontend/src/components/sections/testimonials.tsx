@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Star } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
+import { apiUrl } from "@/lib/api";
 
 export interface Review {
   _id: string;
@@ -45,13 +46,13 @@ export function Testimonials() {
   const [status, setStatus] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => { fetch("/api/reviews").then((response) => response.ok ? response.json() : []).then(setReviews).catch(() => setReviews([])); }, []);
+  useEffect(() => { fetch(apiUrl("/api/reviews")).then((response) => response.ok ? response.json() : []).then(setReviews).catch(() => setReviews([])); }, []);
 
   async function submitReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true); setStatus("");
     try {
-      const response = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, location, message, rating }) });
+      const response = await fetch(apiUrl("/api/reviews"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, location, message, rating }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Unable to save your review.");
       setReviews((current) => [data.review, ...current]);

@@ -21,5 +21,9 @@ backend/dist/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+*.db
+__pycache__/
+temp_*
+scratch/
 
 .vercel

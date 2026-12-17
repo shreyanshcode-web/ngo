@@ -1,6 +1,27 @@
 import { getToken } from "./auth";
 
-const BASE_URL = ""; // Uses Next.js proxy rewrites
+const RENDER_BACKEND_URL = "https://triveni-sansthan-api.onrender.com";
+
+function resolveBaseUrl(): string {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (envUrl && envUrl.trim()) {
+    return envUrl.trim().replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://localhost:5000";
+    }
+    return RENDER_BACKEND_URL;
+  }
+  return process.env.NODE_ENV === "development"
+    ? "http://localhost:5000"
+    : RENDER_BACKEND_URL;
+}
+
+const BASE_URL = resolveBaseUrl();
+
+export const apiUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
 interface ApiOptions {
   method?: string;
@@ -30,7 +51,7 @@ async function request<T>(endpoint: string, options: ApiOptions = {}): Promise<T
     fetchOptions.body = JSON.stringify(body);
   }
 
-  const res = await fetch(`${BASE_URL}${endpoint}`, fetchOptions);
+  const res = await fetch(apiUrl(endpoint), fetchOptions);
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: "Request failed" }));

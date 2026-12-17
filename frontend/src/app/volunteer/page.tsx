@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { BackToTop } from "@/components/ui/back-to-top";
 import { CheckCircle, AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { apiUrl } from "@/lib/api";
 
 const INDIAN_STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
@@ -187,7 +188,7 @@ export default function VolunteerPage() {
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/volunteer", {
+      const res = await fetch(apiUrl("/api/volunteer"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

@@ -15,21 +15,32 @@ dotenv.config()
 
 const app = express()
 app.set('trust proxy', 1)
-const allowedOrigins = (process.env.FRONTEND_URL || '')
-  .split(',')
+
+const allowedOrigins = [
+  ...(process.env.FRONTEND_URL || '').split(','),
+  ...(process.env.ALLOWED_ORIGINS || '').split(','),
+]
   .map((origin) => origin.trim())
   .filter(Boolean)
 
+const LOCAL_ORIGIN_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
+const VERCEL_ORIGIN_REGEX = /^https:\/\/.*\.vercel\.app$/
+
 app.use(cors({
   origin(origin, callback) {
-    // Allow non-browser requests and all origins until FRONTEND_URL is configured.
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+    if (
+      !origin ||
+      LOCAL_ORIGIN_REGEX.test(origin) ||
+      VERCEL_ORIGIN_REGEX.test(origin) ||
+      allowedOrigins.includes(origin)
+    ) {
       callback(null, true)
       return
     }
 
     callback(new Error('Origin not allowed by CORS'))
   },
+  credentials: true,
 }))
 app.use(express.json())
 app.use(morgan('dev'))
@@ -42,8 +53,18 @@ app.use('/api/gallery', galleryRoutes)
 app.use('/api/volunteer', volunteerRoutes)
 app.use('/api/reviews', reviewRoutes)
 
+const buildHealthPayload = () => ({
+  status: 'ok',
+  service: 'HopeHarbor Backend API',
+  timestamp: new Date().toISOString(),
+})
+
+app.get('/health', (_req, res) => {
+  res.status(200).json(buildHealthPayload())
+})
+
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'HopeHarbor Backend API', timestamp: new Date() })
+  res.status(200).json(buildHealthPayload())
 })
 
 export default app

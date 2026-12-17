@@ -3,6 +3,7 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { setToken, isAuthenticated } from "@/lib/auth";
+import { apiUrl } from "@/lib/api";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 
 export default function AdminLogin() {
@@ -25,7 +26,7 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await fetch(apiUrl("/api/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

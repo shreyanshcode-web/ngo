@@ -11,6 +11,7 @@ import { FilterChips } from "@/components/gallery/filter-chips";
 import { GalleryImageCard } from "@/components/gallery/gallery-image-card";
 import { GalleryVideoCard } from "@/components/gallery/gallery-video-card";
 import { Image, Video, Loader2 } from "lucide-react";
+import { apiUrl } from "@/lib/api";
 
 interface GalleryItem {
   _id: string;
@@ -47,7 +48,7 @@ export default function GalleryPage() {
       if (activeTab !== "all") params.set("type", activeTab);
       if (activeCategory !== "all") params.set("category", activeCategory);
 
-      const res = await fetch(`/api/gallery?${params.toString()}`);
+      const res = await fetch(apiUrl(`/api/gallery?${params.toString()}`));
       const data = await res.json();
       setItems(Array.isArray(data) ? data : []);
     } catch {

@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
-const apiUrl = process.env.API_URL || "http://localhost:5000";
+const apiUrl =
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === "development"
+    ? "http://localhost:5000"
+    : "https://triveni-sansthan-api.onrender.com");
 
 const nextConfig: NextConfig = {
   turbopack: {
